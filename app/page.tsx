@@ -15,22 +15,23 @@ export default async function Home() {
     .from('posts')
     .select(`
       *,
-      profiles!posts_user_id_fkey (
+      profiles (
         display_name,
         email
       ),
-      comments (count)
+      comments (id)
     `)
     .order('created_at', { ascending: false });
 
   if (error) {
     console.error('Error fetching posts:', error);
+    console.error('Error details:', JSON.stringify(error, null, 2));
   }
 
   // コメント数を計算
   const postsWithCommentCount: Post[] = posts?.map(post => ({
     ...post,
-    comment_count: post.comments?.[0]?.count || 0,
+    comment_count: Array.isArray(post.comments) ? post.comments.length : 0,
     profiles: post.profiles,
   })) || [];
 
